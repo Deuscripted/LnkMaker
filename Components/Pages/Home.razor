@@ -1,0 +1,75 @@
+﻿@page "/"
+@rendermode InteractiveServer
+
+@inject IJSRuntime JS
+
+<PageTitle>lnk maker</PageTitle>
+<div class="w-50 d-flex flex-column gap-3" style="margin-left: auto; margin-right: auto;">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-2 align-items-md-center">
+        <h4 class="m-0">Options</h4>
+        <LinkMaker @ref="LinkMaker" />
+    </div>
+    @if (LinkMaker != null)
+    {
+        @if (LinkMaker.LinkType == LinkType.Redirect)
+        {
+            <Redirect @ref="Maker" Virtual="false" />
+        }
+        @if (LinkMaker.LinkType == LinkType.QRCode)
+        {            
+            <QRCode @ref="Maker" Virtual="false" />
+        }
+    }
+
+    <button @onclick="Create">
+        Create!
+    </button>
+
+    @if (result != null)
+    {
+        <div class="d-flex flex-row gap-2 w-100 m-auto">
+            <input class="input w-75" type="text" value="@(Navigation.BaseUri + result)" disabled />
+            <button @onclick="Copy" class="w-25">
+                📄 @(copied ? "Copied" : "Copy")
+            </button>
+        </div>
+    }
+</div>
+<div class="w-25">
+</div>
+@code {
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+        this.StateHasChanged();
+    }
+
+    LinkMaker LinkMaker;
+    Interfaces.LnkMakerInterface Maker { get; set; }
+
+    string? result;
+
+    public void Create()
+    {
+        var lnk = new ShortLink();
+        LinkMaker.Create(lnk);
+        if (!Maker.Create(lnk)) return;
+
+        //var link = Links.Shorts.Add(lnk);
+        var link = Links.Add(lnk);
+        Links.SaveChanges();
+        result = Hasher.EncodeLong(lnk.Id);
+        this.StateHasChanged();
+    }
+    bool copied;
+
+    async Task Copy()
+    {
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", Navigation.BaseUri + result);
+        copied = true;
+        StateHasChanged();
+        await Task.Delay(1200);
+        copied = false;
+    }
+}

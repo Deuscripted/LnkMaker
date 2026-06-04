@@ -1,0 +1,45 @@
+﻿@implements Interfaces.LnkMakerInterface
+@rendermode InteractiveServer
+<div class="d-flex flex-column flex-md-row gap-2 gap-md-4 lnk-options">
+    <select @bind="LinkType">
+        <option value="@LinkType.Redirect">Short Link</option>
+        <option value="@LinkType.QRCode">QR Code</option>
+    </select>
+    <select @bind="Limited">
+        <option value="False">One time</option>
+        <option value="True">Until Expire</option>
+    </select>
+    <select @bind="TimeSpan">
+        <option value="@TimeSpan.FromMinutes(30)">Expire 30m</option>
+        <option value="@TimeSpan.FromHours(1)">Expire 1h</option>
+        <option value="@TimeSpan.FromDays(1)">Expire 1d</option>
+        <option value="@TimeSpan.FromDays(7)">Expire week</option>
+        <option value="@TimeSpan.FromDays(30)">Expire month</option>
+    </select>
+</div>
+
+@code {
+    public bool Virtual = false;
+    string Limited { get; set; } = "False";
+    TimeSpan TimeSpan { get; set; } = TimeSpan.FromMinutes(30);
+    public LinkType LinkType = LinkType.Redirect;
+
+    public bool Create(ShortLink link)
+    {
+        try
+        {
+            link.LinkType = LinkType;
+            link.Expire = DateTime.UtcNow + TimeSpan;
+            link.Unlimited = bool.Parse(Limited);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+    private void Changed(ChangeEventArgs args)
+    {
+        
+    }
+}

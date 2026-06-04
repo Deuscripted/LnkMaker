@@ -1,0 +1,89 @@
+@page "/{link}"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.Extensions.DependencyInjection
+@inject IServiceScopeFactory Scopes
+
+@if (lnk != null)
+{
+    @if (lnk.LinkType == LinkType.Redirect)
+    {
+        <Redirect @key="@($"r-{lnk.Id}")" Virtual="true" Token="@lnk.Token" />
+    }
+    @if (lnk.LinkType == LinkType.QRCode)
+    {
+        <QRCode @key="@($"q-{lnk.Id}")" Virtual="true" Token="@lnk.Token" />
+    }
+}
+else if (searched)
+{
+    <div class="d-flex align-items-center">
+        <h1 class="m-auto">
+            Sorry, we didn't find anything, but perhaps you'd like to <a href="/">create your own short link</a>?
+        </h1>
+    </div>
+}
+else
+{
+    <div class="d-flex align-items-center justify-content-center" style="padding: 4rem 0;">
+        <Loader Value="@progress" ShowLabel="true" />
+    </div>
+}
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery] public string link { get; set; }
+
+    ShortLink? lnk;
+    bool searched;
+    double progress;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (string.IsNullOrWhiteSpace(link) || !Hasher.TryDecodeSingleLong(link, out long id))
+        {
+            searched = true;
+            return;
+        }
+
+        _ = Tick();
+
+        var found = await Links.Shorts.FindAsync(id);
+        progress = 100;
+        searched = true;
+
+        if (found == null) return;
+        if (DateTime.UtcNow > found.Expire)
+        {
+            DropAsync(found.Id);
+            return;
+        }
+        lnk = found;
+        this.StateHasChanged();
+        if (!found.Unlimited) DropAsync(found.Id);
+    }
+
+    async Task Tick()
+    {
+        while (!searched && progress < 90)
+        {
+            await Task.Delay(100);
+            progress += 5;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    void DropAsync(long id) => _ = Task.Factory.StartNew(async () =>
+    {
+        try
+        {
+            using var scope = Scopes.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ShortContext>();
+            await db.Shorts.Where(s => s.Id == id).ExecuteDeleteAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"DropAsync failed for {id}: {ex.Message}");
+        }
+    });
+}

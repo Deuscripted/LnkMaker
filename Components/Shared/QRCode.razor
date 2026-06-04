@@ -1,0 +1,55 @@
+﻿@using LnkMaker.Services
+@implements Interfaces.LnkMakerInterface
+@rendermode InteractiveServer
+@inject IJSRuntime JS
+@inject QRCodeService generator
+@if (!Virtual)
+{
+    <input @bind-value="QR" placeholder="https://example.org" class="input" type="text" />
+}
+else
+{
+    <div class="d-flex w-50 gap-4 flex-column" style="margin-top: 2%; margin-left: auto; margin-right: auto;">
+        <div class="qr-frame">
+            @* <img class="qr" alt="QR" src="@($"https://api.qrserver.com/v1/create-qr-code/?size=450x450&data={Uri.EscapeDataString(QR)}")" /> *@
+            <img class="qr m-auto" alt="QR" src="@($"data:image/png;base64,{generator.GenerateQrCodeBase64(QR, 20)}")" />
+        </div>
+        <div class="d-flex flex-column gap-2 w-50 m-auto">
+            <button @onclick="Copy">
+                📄 @(copied ? "Copied" : "Copy")
+            </button>
+            <textarea class="qr-text" readonly>@QR</textarea>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Virtual { get; set; } = false;
+    [Parameter] public JObject Token { get; set; } = JObject.FromObject(new { QR = "" });
+    public string QR { get => Token["QR"]?.ToObject<string>() ?? ""; set => Token["QR"] = value; }
+
+    public bool Create(ShortLink link)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(QR)) return false;
+            link.Token = Token;
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    bool copied;
+
+    async Task Copy()
+    {
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", QR);
+        copied = true;
+        StateHasChanged();
+        await Task.Delay(1200);
+        copied = false;
+    }
+}

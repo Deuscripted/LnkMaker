@@ -1,0 +1,67 @@
+.star-loader {
+    --progress: 0;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 8rem;
+    aspect-ratio: 1 / 1;
+}
+
+.star-loader svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.star-bg {
+    fill: color-mix(in srgb, var(--accent-2) 22%, transparent);
+}
+
+.star-fill {
+    fill: var(--accent-2);
+    y: calc((100 - var(--progress)) * 1%);
+    height: calc(var(--progress) * 1%);
+    transition: y .35s ease, height .35s ease;
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent-2) 60%, transparent));
+}
+
+.star-stroke,
+.star-progress {
+    fill: none;
+    transform: scale(1.4);
+    transform-origin: 50% 50%;
+    transform-box: fill-box;
+}
+
+.star-stroke {
+    stroke: color-mix(in srgb, var(--accent-2) 25%, transparent);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+}
+
+.star-progress {
+    stroke: var(--accent-2);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: calc(100 - var(--progress));
+    transition: stroke-dashoffset .35s ease;
+    filter:
+        drop-shadow(0 0 4px var(--accent-2))
+        drop-shadow(0 0 10px color-mix(in srgb, var(--accent-2) 55%, transparent));
+}
+
+.star-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fg);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 6px color-mix(in srgb, var(--accent-2) 60%, transparent);
+    pointer-events: none;
+}

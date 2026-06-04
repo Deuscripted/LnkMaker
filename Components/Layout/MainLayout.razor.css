@@ -1,0 +1,71 @@
+.page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--fg);
+}
+
+main {
+    flex: 1;
+}
+
+.top-row {
+    min-height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    background: color-mix(in srgb, var(--bg) 85%, black);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+@media (max-width: 768px) {
+    ::deep .top-row {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    .brand {
+        font-size: 0.95rem;
+        letter-spacing: 0.08em;
+    }
+}
+
+.brand {
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg);
+    text-shadow:
+        0 0 6px color-mix(in srgb, var(--accent) 70%, transparent),
+        0 0 14px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+#blazor-error-ui {
+    color-scheme: dark only;
+    background: color-mix(in srgb, var(--bg) 80%, black);
+    color: var(--fg);
+    border-top: 1px solid var(--accent-2);
+    box-shadow: 0 -4px 18px color-mix(in srgb, var(--accent-2) 50%, transparent);
+    bottom: 0;
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+}

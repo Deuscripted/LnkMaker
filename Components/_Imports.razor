@@ -1,0 +1,21 @@
+﻿@using System.Net.Http
+@using System.Net.Http.Json
+@using LnkMaker.Context
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.JSInterop
+@using LnkMaker
+@using LnkMaker.Components
+@using LnkMaker.Components.Shared;
+@using Newtonsoft.Json
+@using Newtonsoft.Json.Linq
+@using Models;
+
+@using Microsoft.AspNetCore.WebUtilities
+@inject NavigationManager Navigation
+
+@inject ShortContext Links
+@inject HashidsNet.Hashids Hasher

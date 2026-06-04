@@ -1,0 +1,36 @@
+<details class="theme-editor">
+    <summary>Тема</summary>
+    <div class="theme-editor__grid">
+        <label>
+            <span>Фон</span>
+            <input type="color" value="@Theme.Bg"
+                @oninput="e => Apply(v => Theme.Bg = v, e)" />
+        </label>
+        <label>
+            <span>Обводка</span>
+            <input type="color" value="@Theme.Accent"
+                @oninput="e => Apply(v => Theme.Accent = v, e)" />
+        </label>
+        <label>
+            <span>Акцент</span>
+            <input type="color" value="@Theme.Accent2"
+                @oninput="e => Apply(v => Theme.Accent2 = v, e)" />
+        </label>
+        <label>
+            <span>Текст</span>
+            <input type="color" value="@Theme.Fg"
+                @oninput="e => Apply(v => Theme.Fg = v, e)" />
+        </label>
+    </div>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public ThemeState Theme { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    async Task Apply(Action<string> set, ChangeEventArgs e)
+    {
+        set(e.Value!.ToString()!);
+        await OnChanged.InvokeAsync();
+    }
+}

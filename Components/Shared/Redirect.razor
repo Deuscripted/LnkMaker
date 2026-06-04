@@ -1,0 +1,26 @@
+@implements Interfaces.LnkMakerInterface
+@if (!Virtual)
+{
+    <input @bind-value="Url" placeholder="https://example.org" class="input" type="text" />
+}
+
+@code {
+    [Parameter] public bool Virtual { get; set; } = false;
+
+    [Parameter] public JObject Token { get; set; } = JObject.FromObject(new { Url = "" });
+
+    public string Url { get => Token["Url"]?.ToObject<string>() ?? ""; set => Token["Url"] = value; }
+
+    protected override void OnParametersSet()
+    {
+        if (!string.IsNullOrWhiteSpace(Url)) Navigation.NavigateTo(Url, forceLoad: true);
+        base.OnParametersSet();
+    }
+
+    public bool Create(ShortLink link)
+    {
+        if (string.IsNullOrWhiteSpace(Url)) return false;
+        link.Token = Token;
+        return true;
+    }
+}

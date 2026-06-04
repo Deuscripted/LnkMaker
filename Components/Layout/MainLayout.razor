@@ -1,0 +1,33 @@
+@inherits LayoutComponentBase
+
+<style>
+    :root {
+        --bg: @Theme.Bg;
+        --accent: @Theme.Accent;
+        --accent-2: @Theme.Accent2;
+        --fg: @Theme.Fg;
+    }
+</style>
+
+<div class="page">
+    <main>
+        <div class="top-row px-4">
+            <span class="brand">LnkMaker</span>
+            <ThemeEditor Theme="Theme" OnChanged="StateHasChanged" />
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    ThemeState Theme { get; } = new();
+}
